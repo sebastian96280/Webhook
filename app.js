@@ -1,36 +1,42 @@
-// Importar Express.js const express = require ( 'express' );
+// Importar Express.js
+const express = require('express');
 
+// Crea una aplicación Express
+const app = express();
 
-// Crea una aplicación Express const app = express ();
+// Middleware para analizar cuerpos JSON
+app.use(express.json());
 
+// Establecer puerto y verify_token
+const port = process.env.PORT || 3000;
+const verifyToken = process.env.VERIFY_TOKEN;
 
-// Middleware para analizar cuerpos JSON app.use 
-( express.json ( ));
+// Ruta para solicitudes GET (verificación del webhook)
+app.get('/', (req, res) => {
+  const mode = req.query['hub.mode'];
+  const challenge = req.query['hub.challenge'];
+  const token = req.query['hub.verify_token'];
 
-// Establecer puerto y verify_token const port = process . env . PORT || 3000 ; const verifyToken = process . env . VERIFY_TOKEN ;
- 
+  if (mode === 'subscribe' && token === verifyToken) {
+    console.log('WEBHOOK VERIFICADO');
+    res.status(200).send(challenge);
+  } else {
+    res.sendStatus(403);
+  }
+});
 
+// Ruta para solicitudes POST
+app.post('/', (req, res) => {
+  const timestamp = new Date().toISOString().replace('T', ' ').slice(0, 19);
 
-// Ruta para solicitudes GET app.get 
-( ' / ' , ( req , res ) = > { const { 'hub.mode' : mode , 'hub.challenge' : challenge , 'hub.verify_token' : token } = req.query ;   
-       
+  console.log(`\n\nWebhook recibido ${timestamp}\n`);
+  console.log(JSON.stringify(req.body, null, 2));
 
-  si ( modo === 'suscribirse' && token === verifyToken ) { 
-    console.log ( ' WEBHOOK VERIFICADO' ); 
-    res.status ( 200 ) .send ( desafío ); } de lo contrario { 
-    res.status ( 403 ) .end ( ) ; } } ) ;    
-    
-  
+  res.sendStatus(200);
+});
 
+// Iniciar servidor
+app.listen(port, () => {
+  console.log(`\nEscuchando en el puerto ${port}\n`);
+});
 
-// Ruta para solicitudes POST app.post 
-( ' / ' , ( req , res ) => { const timestamp = new Date ( ). toISOString (). replace ( 'T' , ' ' ) .slice ( 0,19 ) ; 
-  console.log ( ` \ n \ n Webhook recibido $ { timestamp } \n` ); console.log 
-  ( JSON.stringify ( req.body , null , 2 ) ) ; 
-  res.status ( 200 ) .end ( ) ; } ) ;   
-        
-
-
-// Iniciar la 
-aplicación del servidor . listen ( puerto , () => { 
-  console . log (` \n Escuchando en el puerto $ { puerto } \n `); });  
